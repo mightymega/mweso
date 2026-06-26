@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Deposit Funds - Uganda Predict</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-bottom: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .header .icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .header h1 {
+            color: #1a1a2e;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .amount-presets {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .preset {
+            padding: 10px;
+            background: #f5f5f5;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .preset:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .preset.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .pay-button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #00d25b 0%, #00b84c 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 16px;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        .pay-button:hover {
+            transform: translateY(-2px);
+        }
+
+        .pay-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .info-box {
+            background: #f0f4ff;
+            padding: 16px;
+            border-radius: 16px;
+            margin-top: 24px;
+        }
+
+        .info-box h4 {
+            color: #667eea;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .info-box ul {
+            margin-left: 20px;
+            color: #555;
+            font-size: 13px;
+        }
+
+        .info-box li {
+            margin: 8px 0;
+        }
+
+        .status-message {
+            padding: 14px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .status-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .status-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .status-message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+            display: block;
+        }
+
+        .payment-methods {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .method-badge {
+            background: #f5f5f5;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .footer {
+            text-align: center;
+            color: rgba(255,255,255,0.7);
+            font-size: 12px;
+        }
+
+        .footer a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid white;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 0.6s linear infinite;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 480px) {
+            .card {
+                padding: 24px;
+            }
+            .amount-presets {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <div class="icon">💰</div>
+                <h1>Deposit Funds</h1>
+                <p>Add money to your betting account via Mobile Money</p>
+            </div>
+
+            <div id="statusMessage" class="status-message"></div>
+
+            <form id="paymentForm">
+                <div class="form-group">
+                    <label>📛 Full Name</label>
+                    <input type="text" id="fullName" placeholder="Enter your full name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>📱 Mobile Money Number</label>
+                    <input type="tel" id="phoneNumber" placeholder="e.g., 0781234567" required>
+                    <small style="color: #666; font-size: 12px; display: block; margin-top: 5px;">MTN or Airtel Uganda number</small>
+                </div>
+
+                <div class="form-group">
+                    <label>💰 Amount (UGX)</label>
+                    <input type="number" id="amount" placeholder="Enter amount" min="5000" max="2000000" step="1000" required>
+                    <div class="amount-presets">
+                        <div class="preset" data-amount="10000">10,000</div>
+                        <div class="preset" data-amount="25000">25,000</div>
+                        <div class="preset" data-amount="50000">50,000</div>
+                        <div class="preset" data-amount="100000">100,000</div>
+                        <div class="preset" data-amount="250000">250,000</div>
+                        <div class="preset" data-amount="500000">500,000</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>📧 Email (Optional)</label>
+                    <input type="email" id="email" placeholder="your@email.com">
+                </div>
+
+                <div class="payment-methods">
+                    <span class="method-badge">📱 MTN Mobile Money</span>
+                    <span class="method-badge">📱 Airtel Money</span>
+                    <span class="method-badge">💳 Credit/Debit Card</span>
+                </div>
+
+                <button type="submit" class="pay-button" id="payButton">
+                    💳 Proceed to Payment
+                </button>
+            </form>
+
+            <div class="info-box">
+                <h4>ℹ️ Payment Information</h4>
+                <ul>
+                    <li><strong>Minimum deposit:</strong> 5,000 UGX</li>
+                    <li><strong>Maximum deposit:</strong> 2,000,000 UGX</li>
+                    <li><strong>Processing time:</strong> Instant</li>
+                    <li><strong>Supported networks:</strong> MTN Uganda, Airtel Uganda</li>
+                    <li><strong>No hidden fees</strong> - You pay exactly what you enter</li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer">
+            <p>🔒 Secure payment powered by Flutterwave | <a href="index.php">← Back to Home</a></p>
+        </div>
+    </div>
+
+    <script src="https://checkout.flutterwave.com/v3.js"></script>
+    
+    <script>
+        // ============================================
+        // YOUR FLUTTERWAVE CREDENTIALS (HARDCODED)
+        // ============================================
+        const FLW_PUBLIC_KEY = 'FLWPUBK-c7f18ba2ee5c2c79fc1c32c9fdcfdfa5-X';
+        const FLW_SECRET_KEY = 'FLWSECK-84cdccdfbc7f94bf70f1930334bd8d12-19eacb92b7cvt-X';
+        const FLW_ENCRYPTION_KEY = '84cdccdfbc7fb32a3b2aa44a';
+        
+        // Note: The public key is used for client-side checkout
+        // The secret key and encryption key are for backend verification
+        
+        // ============================================
+        // END OF CREDENTIALS
+        // ============================================
+
+        // Amount preset selection
+        const presets = document.querySelectorAll('.preset');
+        const amountInput = document.getElementById('amount');
+        
+        presets.forEach(preset => {
+            preset.addEventListener('click', function() {
+                const amount = this.dataset.amount;
+                amountInput.value = amount;
+                
+                // Remove selected class from all presets
+                presets.forEach(p => p.classList.remove('selected'));
+                // Add selected class to clicked preset
+                this.classList.add('selected');
+            });
+        });
+
+        // Clear preset selection when user types manually
+        amountInput.addEventListener('input', function() {
+            presets.forEach(p => p.classList.remove('selected'));
+        });
+
+        // Show status message
+        function showMessage(message, type) {
+            const msgDiv = document.getElementById('statusMessage');
+            msgDiv.textContent = message;
+            msgDiv.className = 'status-message ' + type;
+            
+            // Auto hide after 5 seconds for success/error
+            if (type === 'success' || type === 'error') {
+                setTimeout(() => {
+                    msgDiv.style.display = 'none';
+                    msgDiv.className = 'status-message';
+                }, 5000);
+            }
+        }
+
+        // Format phone number for Uganda
+        function formatPhoneNumber(phone) {
+            // Remove any non-digit characters
+            let cleaned = phone.replace(/\D/g, '');
+            
+            // Remove leading 0 if present
+            if (cleaned.startsWith('0')) {
+                cleaned = cleaned.substring(1);
+            }
+            
+            // Add 256 prefix if not already there
+            if (!cleaned.startsWith('256')) {
+                cleaned = '256' + cleaned;
+            }
+            
+            return cleaned;
+        }
+
+        // Validate Uganda phone number
+        function validatePhoneNumber(phone) {
+            const cleaned = phone.replace(/\D/g, '');
+            // Uganda numbers: 10 digits starting with 07 or 078, or 12 digits starting with 256
+            if (cleaned.length === 10 && cleaned.startsWith('07')) return true;
+            if (cleaned.length === 12 && cleaned.startsWith('256')) return true;
+            if (cleaned.length === 9 && cleaned.startsWith('7')) return true;
+            return false;
+        }
+
+        // Generate unique transaction reference
+        function generateTransactionRef() {
+            return 'UGP_' + Date.now() + '_' + Math.random().toString(36).substr(2, 8).toUpperCase();
+        }
+
+        // Handle payment form submission
+        document.getElementById('paymentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get form values
+            const fullName = document.getElementById('fullName').value.trim();
+            const phoneRaw = document.getElementById('phoneNumber').value.trim();
+            const amount = parseFloat(document.getElementById('amount').value);
+            const email = document.getElementById('email').value.trim() || `${phoneRaw}@customer.com`;
+            
+            // Validation
+            if (!fullName) {
+                showMessage('Please enter your full name', 'error');
+                return;
+            }
+            
+            if (fullName.length < 3) {
+                showMessage('Please enter your full real name', 'error');
+                return;
+            }
+            
+            if (!phoneRaw) {
+                showMessage('Please enter your mobile money number', 'error');
+                return;
+            }
+            
+            if (!validatePhoneNumber(phoneRaw)) {
+                showMessage('Please enter a valid Uganda phone number (e.g., 0781234567 or 0771234567)', 'error');
+                return;
+            }
+            
+            if (!amount || amount < 5000) {
+                showMessage('Minimum deposit amount is 5,000 UGX', 'error');
+                return;
+            }
+            
+            if (amount > 2000000) {
+                showMessage('Maximum deposit amount is 2,000,000 UGX', 'error');
+                return;
+            }
+            
+            // Format phone number
+            const phoneNumber = formatPhoneNumber(phoneRaw);
+            const customerEmail = email;
+            const customerName = fullName;
+            
+            // Generate transaction reference
+            const tx_ref = generateTransactionRef();
+            
+            // Show processing message
+            showMessage('Initializing payment... Please wait.', 'info');
+            
+            // Disable button
+            const payButton = document.getElementById('payButton');
+            payButton.disabled = true;
+            payButton.innerHTML = '<span class="loading"></span> Processing...';
+            
+            try {
+                // Initialize Flutterwave payment
+                FlutterwaveCheckout({
+                    public_key: FLW_PUBLIC_KEY,
+                    tx_ref: tx_ref,
+                    amount: amount,
+                    currency: 'UGX',
+                    payment_options: 'mobilemoneyuganda,card',
+                    redirect_url: window.location.href + '?payment_status=completed&tx_ref=' + tx_ref,
+                    meta: {
+                        consumer_id: phoneNumber,
+                        consumer_mac: tx_ref
+                    },
+                    customer: {
+                        email: customerEmail,
+                        phonenumber: phoneNumber,
+                        name: customerName
+                    },
+                    customizations: {
+                        title: 'Uganda Predict Deposit',
+                        description: 'Add funds to your betting account',
+                        logo: 'https://ugandapredict.com/logo.png'
+                    },
+                    callback: function(response) {
+                        console.log('Payment callback:', response);
+                        if (response.status === 'successful') {
+                            showMessage('✅ Payment successful! Your account will be credited shortly.', 'success');
+                            setTimeout(() => {
+                                window.location.href = 'index.php';
+                            }, 3000);
+                        } else if (response.status === 'cancelled') {
+                            showMessage('Payment was cancelled.', 'error');
+                            payButton.disabled = false;
+                            payButton.innerHTML = '💳 Proceed to Payment';
+                        } else {
+                            showMessage('Payment failed. Please try again.', 'error');
+                            payButton.disabled = false;
+                            payButton.innerHTML = '💳 Proceed to Payment';
+                        }
+                    },
+                    onclose: function() {
+                        console.log('Payment modal closed');
+                        payButton.disabled = false;
+                        payButton.innerHTML = '💳 Proceed to Payment';
+                    }
+                });
+            } catch (error) {
+                console.error('Flutterwave error:', error);
+                showMessage('Payment initialization failed: ' + error.message, 'error');
+                payButton.disabled = false;
+                payButton.innerHTML = '💳 Proceed to Payment';
+            }
+        });
+
+        // Check for payment completion on page load
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('payment_status') === 'completed') {
+            const tx_ref = urlParams.get('tx_ref');
+            showMessage('Payment completed! Your account is being credited.', 'success');
+            // Remove query params from URL
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+    </script>
+</body>
+</html>

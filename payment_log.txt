@@ -1,0 +1,7 @@
+[2026-06-07 01:46:09] Flutterwave init - {"http_code":0}
+[2026-06-07 01:46:09] Deposit init failed - {"error":"Failed to initialize payment. Please try again."}
+[2026-06-07 01:46:23] Flutterwave init - {"http_code":0}
+[2026-06-07 01:46:23] Deposit init failed - {"error":"Failed to initialize payment. Please try again."}
+[2026-06-07 01:46:43] Withdrawal initiated - {"amount":10000,"phone":null}
+[2026-06-07 18:03:30] Flutterwave init - {"http_code":0}
+[2026-06-07 18:03:30] Deposit init failed - {"error":"Failed to initialize payment. Please try again."}
